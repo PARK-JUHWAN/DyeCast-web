@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="Nckr8u7FdG3YoSaB23-Y5gRsXuLk-5Z3EjmR8eEfrkk" />
+<title>DyeCast — Hair Color Fade Guide & Touch-Up Timer</title>
+<meta name="description" content="Track wash count against your personal fade formula. Dye type × water hardness × shampoo × heat × porosity. Know exactly when to re-dye. Free hair color tracker for iOS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DyeCast — Hair Color Fade Guide & Touch-Up Timer">
+<meta property="og:description" content="Wash count tracker, re-dye timer, fade factor calculator. Built for women who color their hair at home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A1628;
+  --surface: #111f38;
+  --border: #1e3154;
+  --text: #e8eaed;
+  --text-dim: #8b919a;
+  --accent: #E8618C;
+  --accent-glow: rgba(232, 97, 140, 0.15);
+  --green: #34C759;
+  --yellow: #FF9500;
+  --red: #FF3B30;
+  --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 0;
+  background: rgba(10, 22, 40, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text);
+}
+
+nav a.nav-link {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+nav a.nav-link:hover { color: var(--text); }
+
+.hero {
+  padding: 160px 0 100px;
+  text-align: center;
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge-pill {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+h1 span { color: var(--accent); }
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--text-dim);
+  background: var(--surface);
+}
+
+/* Demo card */
+.demo-section { padding: 80px 0; }
+
+.section-label {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 32px;
+  margin-bottom: 48px;
+}
+
+.dose-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.dose-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.param-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.param-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.param-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.param-current {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.param-arrow {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.param-target {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.dose-result {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.dose-result strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.disclaimer-small {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+/* Features */
+.features-section { padding: 80px 0; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* Brands/tags */
+.brands-section { padding: 80px 0; text-align: center; }
+
+.brands-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.brand-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* How it works */
+.how-section { padding: 80px 0; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 32px;
+  margin-top: 0;
+}
+
+.step {
+  text-align: center;
+}
+
+.step-number {
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 20px;
+  margin: 0 auto 16px;
+}
+
+.step h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.step p {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* CTA */
+.cta-section {
+  padding: 100px 0;
+  text-align: center;
+}
+
+.cta-section h2 { margin-bottom: 16px; }
+.cta-section p { color: var(--text-dim); margin-bottom: 32px; font-size: 16px; }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.footer-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.footer-links a:hover { color: var(--text); }
+
+footer p {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Fade circle demo */
+.circle-demo {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 24px;
+}
+
+.circle-demo svg { transform: rotate(-90deg); }
+
+.circle-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.circle-center .pct {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.circle-center .label {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="logo" href="#">
+      <div class="logo-icon">💇</div>
+      <span class="logo-text">DyeCast</span>
+    </a>
+    <a class="nav-link" href="mailto:naruto0414@gmail.com">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="badge-pill">✨ Hair Color Fade Tracker</div>
+    <h1>Know when your<br><span>color will fade</span></h1>
+    <p class="hero-sub">Track wash count against your personal fade formula — dye type × water hardness × shampoo × heat × porosity. No more guessing.</p>
+    <div class="cta-row">
+      <a href="#" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download on the App Store
+      </a>
+      <a href="#demo" class="btn btn-outline">See How It Works</a>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section" id="demo">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">Live Example</p>
+    <h2>Your color, your formula</h2>
+    <div class="dose-card">
+      <div class="circle-demo">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#1e3154" stroke-width="12"/>
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#E8618C" stroke-width="12"
+            stroke-dasharray="427" stroke-dashoffset="128" stroke-linecap="round"/>
+        </svg>
+        <div class="circle-center">
+          <div class="pct">70%</div>
+          <div class="label">Wash 14 of 20</div>
+        </div>
+      </div>
+      <div class="dose-row">
+        <div class="param-block">
+          <div class="param-label">Dye Type</div>
+          <div class="param-values">
+            <span class="param-current">Semi-permanent</span>
+            <span class="param-target">Base 15 washes</span>
+          </div>
+          <div class="dose-result">💧 Hard water <strong>×0.75</strong> · 🧴 Sulfate-free <strong>×1.00</strong></div>
+        </div>
+        <div class="param-block">
+          <div class="param-label">Re-dye Estimate</div>
+          <div class="param-values">
+            <span class="param-current">~6 washes left</span>
+            <span class="param-target" style="color:var(--yellow);">~14 days</span>
+          </div>
+          <div class="dose-result">🔥 Heat 1-2×/wk <strong>×0.90</strong> · 🎨 Red <strong>×0.70</strong></div>
+        </div>
+      </div>
+      <p class="disclaimer-small">Estimates only — actual fade varies by brand, application, and individual hair.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="container">
+    <p class="section-label">Features</p>
+    <h2>Everything your color needs</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(232,97,140,0.12);">🎨</div>
+        <h3>5-Factor Fade Formula</h3>
+        <p>Dye type × water hardness × shampoo type × heat styling × hair porosity — your completely personal fade curve.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(52,199,89,0.12);">🚿</div>
+        <h3>Wash Count Tracker</h3>
+        <p>Tap "I Washed Today" after every wash. The fade circle updates in real time. Always know where you stand.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,149,0,0.12);">📅</div>
+        <h3>Re-dye Date Estimate</h3>
+        <p>Based on your wash frequency, DyeCast calculates an estimated re-dye date so you can plan ahead.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(90,200,250,0.12);">💧</div>
+        <h3>Water Hardness Guide</h3>
+        <p>Hard water strips color 25–40% faster. Enter your PPM level and the formula adjusts automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,59,48,0.12);">🔔</div>
+        <h3>Wash & Re-dye Reminders</h3>
+        <p>Daily wash day reminders and a countdown alert at 3 washes remaining. Never be caught off-guard. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(168,130,255,0.12);">🔒</div>
+        <h3>Fully Offline</h3>
+        <p>No account, no cloud, no internet required. All your color profiles stored locally on your device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="brands-section">
+  <div class="container">
+    <p class="section-label">Works For</p>
+    <h2>Every dye type covered</h2>
+    <div class="brands-grid">
+      <span class="brand-tag">💜 Permanent</span>
+      <span class="brand-tag">🩷 Demi-permanent</span>
+      <span class="brand-tag">✨ Semi-permanent</span>
+      <span class="brand-tag">🎨 Temporary</span>
+      <span class="brand-tag">🔴 Red / Copper</span>
+      <span class="brand-tag">👱 Blonde / Light</span>
+      <span class="brand-tag">🌈 Fashion / Vivid</span>
+      <span class="brand-tag">🖤 Dark / Black</span>
+      <span class="brand-tag">💧 Soft Water</span>
+      <span class="brand-tag">⚡ Hard Water</span>
+      <span class="brand-tag">🧴 Sulfate-free</span>
+      <span class="brand-tag">💇 Bleached Hair</span>
+    </div>
+  </div>
+</section>
+
+<section class="how-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">How It Works</p>
+    <h2>Three steps. One fade formula.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Set up your color profile</h3>
+        <p>Enter dye type, shade, water hardness, shampoo, heat frequency, and porosity</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Tap after every wash</h3>
+        <p>One tap logs a wash. The fade circle and re-dye estimate update instantly</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Know when to re-dye</h3>
+        <p>DyeCast shows remaining washes and an estimated date — before you see the fade</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Stop guessing.<br><span style="color:var(--accent);">Know your fade.</span></h2>
+    <p>Free to use. Pro features $4.99/month.</p>
+    <a href="#" class="btn btn-primary" style="font-size:17px;padding:16px 36px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on the App Store
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:naruto0414@gmail.com">Support</a>
+    </div>
+    <p>© 2026 osk. All rights reserved.</p>
+    <p style="margin-top:8px;font-size:12px;">DyeCast provides general fade timing estimates based on publicly available hair care data. Actual color longevity varies by dye brand, application technique, hair condition, and environmental factors. This app is a tracking and reference tool, not a substitute for professional colorist advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>
